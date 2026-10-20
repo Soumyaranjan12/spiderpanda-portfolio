@@ -106,3 +106,33 @@
 .products-footnote span{color:var(--red);font-size:15px}
 @media(max-width:850px){.products-section{padding-block:75px}.product-grid{grid-template-columns:1fr}.product-card{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:auto 1fr}.product-card-top{grid-column:1/-1}.product-preview{grid-column:1;grid-row:2;margin:16px 0 20px 20px;height:195px}.product-copy{grid-column:2;grid-row:2;padding:16px 20px 20px}.product-copy p{min-height:0}.product-actions{align-items:flex-start;flex-direction:column;gap:12px}.product-actions .button-primary{white-space:normal}}
 @media(max-width:620px){.products-section{padding-block:68px}.product-card{display:flex;flex-direction:column}.product-card-top{padding-inline:16px}.product-preview{height:160px;margin:15px 16px 0}.product-copy{padding:19px 16px 18px}.product-copy p{font-size:12px}.product-tags span{font-size:7px}.product-actions{flex-direction:row;align-items:center;gap:14px}.product-actions .button-primary{font-size:9px;padding:11px 10px}.product-source{font-size:8px}.products-footnote{align-items:flex-start}}
+
+
+/* Three.js wireframe sphere hero — the visual identity is now geometric, not mascot-led. */
+.comic-hero .hero-art.sphere-art{height:410px;width:min(100%,780px);margin:0 auto 0;overflow:visible;isolation:isolate}
+.sphere-art:before{content:'';position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#ff365e22,transparent 70%);filter:blur(15px)}
+.sphere-art .sphere-stage{position:absolute;inset:0}
+.sphere-art .art-caption{left:calc(50% - 350px);bottom:45px;color:#ff4969;font-size:10px;text-shadow:none}
+.sphere-art .label-a{left:calc(50% - 300px);top:45px;color:var(--cyan)}
+.sphere-art .label-b{right:calc(50% - 300px);bottom:54px;color:var(--red)}
+.sphere-art .art-cross{right:calc(50% - 245px);top:38px;color:var(--red)}
+.sphere-art .art-square{left:calc(50% - 275px);bottom:65px}
+.sphere-art .art-label,.sphere-art .art-cross,.sphere-art .art-square,.sphere-art .art-caption{pointer-events:none;z-index:2}
+.sphere-art .art-cross{animation:cross-drift 8s ease-in-out infinite}
+@keyframes cross-drift{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(45deg)}}
+@media(max-width:850px){
+ .comic-hero .hero-art.sphere-art{height:370px}
+ .sphere-art .art-caption{left:3%;bottom:32px}
+ .sphere-art .label-a{left:5%}.sphere-art .label-b{right:5%;bottom:42px}
+ .sphere-art .art-cross{right:12%}.sphere-art .art-square{left:8%}
+}
+@media(max-width:620px){
+ .comic-hero .hero-art.sphere-art{height:290px;margin-bottom:4px}
+ .sphere-art .art-caption{left:0;bottom:6px;font-size:8px}
+ .sphere-art .label-a{left:0;top:12px;font-size:8px}
+ .sphere-art .label-b{right:0;bottom:13px;font-size:8px}
+ .sphere-art .art-cross{top:10px;right:8%}.sphere-art .art-square{bottom:22px;left:5%}
+}
+@media(prefers-reduced-motion:reduce){
+ .sphere-art .art-cross{animation:none}
+}

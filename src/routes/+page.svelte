@@ -1,5 +1,6 @@
 <script lang="ts">
  import { onDestroy, onMount } from 'svelte';
+ import SpiderSphere from '$lib/SpiderSphere.svelte';
  let glitchActive = false;
  let command = '';
  let history: string[] = ['SPIDERPANDA OS [version 0.5.0]', 'Type `help` to see available commands.'];
@@ -58,10 +59,11 @@
  <div class="grain" aria-hidden="true"></div><div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
  <header class="topbar" id="top"><a class="brand" href="#top"><span class="brand-mark">SP<span>✳</span></span> SPIDERPANDA<span class="brand-slash">.ONLINE</span></a><nav><a href="#products">PRODUCTS</a><a href="#about">ABOUT</a><a href="#career">CAREER</a><a href="#interests">INTERESTS</a><a href="#terminal">TERMINAL</a><a href="#contact">CONTACT</a></nav><span class="status"><i></i> BUILDING IN PUBLIC</span></header>
  <section class="hero section-wrap comic-hero">
-  <div class="hero-art" aria-label="Panda-inspired red and cyan comic artwork">
-   <div class="comic-halo"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-   <div class="panda-symbol"><div class="ear ear-left"></div><div class="ear ear-right"></div><div class="face"><span class="eye eye-left"></span><span class="eye eye-right"></span><span class="nose"></span><span class="mouth"></span></div><span class="symbol-web">✳</span></div>
-   <span class="art-label label-a">MULTIVERSE / 001</span><span class="art-label label-b">PANDA.EXE</span><span class="art-cross">✳</span><span class="art-square"></span><div class="art-caption">SAME KID.<br/>BIGGER IDEAS.</div>
+  <div class="hero-art sphere-art" aria-label="Animated red wireframe spider sphere">
+   <SpiderSphere />
+   <span class="art-label label-a">FIELD / 001</span><span class="art-label label-b">WEB.NODE</span>
+   <span class="art-cross" aria-hidden="true">✳</span><span class="art-square" aria-hidden="true"></span>
+   <div class="art-caption">CONNECTED BY<br/>CURIOSITY.</div>
   </div>
   <div class="hero-bio typewriter-bio" aria-live="polite">
    <div class="typing-prompt"><span>spiderpanda@earth:~$</span> whoami</div>
