@@ -48,6 +48,45 @@
    else gameMessage = n < target ? 'Too low. Try again.' : 'Too high. Try again.';
    guess = '';
  }
+
+ onMount(() => {
+   // Avoid browsers restoring an old scroll position when the portfolio root is opened directly.
+   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+   if (!window.location.hash) {
+     requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, 0)));
+   }
+
+   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const targets = document.querySelectorAll<HTMLElement>(
+     '#products .section-heading, #products .product-card, #products .products-footnote, ' +
+     '#about .section-heading, #about .about-lead, #about .about-body > p, #about .interest-tags, ' +
+     '#career .section-heading, #career .career-item, #career .career-note, ' +
+     '#interests .section-heading, #interests .interest-panels article, ' +
+     '.stack-section .section-heading, .stack-grid > div, ' +
+     '#terminal .section-heading, #terminal .terminal-window, #terminal .game-panel, #contact > *'
+   );
+   targets.forEach((target, index) => {
+     target.classList.add('scroll-reveal-item');
+     target.style.setProperty('--reveal-delay', `${Math.min(index % 4, 3) * 65}ms`);
+   });
+   if (reduceMotion || !('IntersectionObserver' in window)) {
+     targets.forEach(target => target.classList.add('is-revealed'));
+     return;
+   }
+
+   document.documentElement.classList.add('scroll-reveal-ready');
+   const observer = new IntersectionObserver(entries => {
+     entries.forEach(entry => {
+       entry.target.classList.toggle('is-revealed', entry.isIntersecting);
+     });
+   }, { threshold: 0.12, rootMargin: '-7% 0px -7% 0px' });
+   targets.forEach(target => observer.observe(target));
+   return () => {
+     observer.disconnect();
+     document.documentElement.classList.remove('scroll-reveal-ready');
+   };
+ });
+
  onDestroy(() => { if (glitchTimer) clearInterval(glitchTimer); if (glitchEnd) clearTimeout(glitchEnd); typingTimers.forEach(clearTimeout); });
 </script>
 <svelte:head>
