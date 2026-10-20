@@ -1,6 +1,6 @@
 <script lang="ts">
  import { onDestroy, onMount } from 'svelte';
- import SpiderSphere from '$lib/SpiderSphere.svelte';
+ import SpiderWeb from '$lib/SpiderWeb.svelte';
  let glitchActive = false;
  let command = '';
  let history: string[] = ['SPIDERPANDA OS [version 0.5.0]', 'Type `help` to see available commands.'];
@@ -59,8 +59,8 @@
  <div class="grain" aria-hidden="true"></div><div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
  <header class="topbar" id="top"><a class="brand" href="#top"><span class="brand-mark">SP<span>✳</span></span> SPIDERPANDA<span class="brand-slash">.ONLINE</span></a><nav><a href="#products">PRODUCTS</a><a href="#about">ABOUT</a><a href="#career">CAREER</a><a href="#interests">INTERESTS</a><a href="#terminal">TERMINAL</a><a href="#contact">CONTACT</a></nav><span class="status"><i></i> BUILDING IN PUBLIC</span></header>
  <section class="hero section-wrap comic-hero">
-  <div class="hero-art sphere-art" aria-label="Animated red wireframe spider sphere">
-   <SpiderSphere />
+  <div class="hero-art web-art" aria-label="Interactive crimson spiderweb, animated with pointer movement">
+   <SpiderWeb />
    <span class="art-label label-a">FIELD / 001</span><span class="art-label label-b">WEB.NODE</span>
    <span class="art-cross" aria-hidden="true">✳</span><span class="art-square" aria-hidden="true"></span>
    <div class="art-caption">CONNECTED BY<br/>CURIOSITY.</div>
