@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-SCRIPT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
-PORTFOLIO_DIR="\${PORTFOLIO_DIR:-$(cd -- "$SCRIPT_DIR/../.." && pwd)}"
-UI_DIR="\${UI_DIR:-/storage/apps/spider-liquid}"
-PDF_DIR="\${PDF_DIR:-/storage/apps/paperpanda}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "$BASH_SOURCE")" && pwd)"
+PORTFOLIO_DIR="$(printenv PORTFOLIO_DIR || (cd -- "$SCRIPT_DIR/../.." && pwd))"
+UI_DIR="$(printenv UI_DIR || echo /storage/apps/spider-liquid)"
+PDF_DIR="$(printenv PDF_DIR || echo /storage/apps/paperpanda)"
 RUNTIME_DIR="/storage/apps/spiderpanda-runtime"
 SERVER_SOURCE="$SCRIPT_DIR/serve-static.mjs"
 NODE_BIN="$(command -v node || true)"
@@ -41,9 +41,9 @@ if [[ -f "$PORTFOLIO_DIR/package-lock.json" ]]; then (cd "$PORTFOLIO_DIR" && npm
 else (cd "$PORTFOLIO_DIR" && npm install); fi
 (cd "$PORTFOLIO_DIR" && npm run check && env -u BASE_PATH npm run build)
 echo "==> Building SpiderPanda Creative Lab"
-(cd "$UI_DIR" && npm install && npm run build)
+(cd "$UI_DIR" && npm install --package-lock=false && npm run build)
 echo "==> Building PaperPanda"
-(cd "$PDF_DIR" && npm install && npm run build)
+(cd "$PDF_DIR" && npm install --package-lock=false && npm run build)
 
 for entry in "$PORTFOLIO_DIR/build/index.html" "$UI_DIR/dist/index.html" "$PDF_DIR/dist/index.html"; do
   [[ -f "$entry" ]] || { echo "Expected build output missing: $entry" >&2; exit 1; }
