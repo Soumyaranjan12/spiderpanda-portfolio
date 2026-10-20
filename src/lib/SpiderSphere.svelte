@@ -7,19 +7,20 @@
   onMount(() => {
     let disposed = false;
     let frame = 0;
-    let renderer: import('three').WebGLRenderer | undefined;
+    let renderer: any;
     let observer: ResizeObserver | undefined;
     let cleanupMedia: (() => void) | undefined;
     let pointerX = 0;
     let pointerY = 0;
     let targetX = 0;
     let targetY = 0;
-    let scene: import('three').Scene | undefined;
-    let camera: import('three').PerspectiveCamera | undefined;
-    let root: import('three').Group | undefined;
+    let scene: any;
+    let camera: any;
+    let root: any;
     let motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let visible = true;
     let lastFrame = 0;
+    let render: (time?: number) => void = () => {};
 
     const onPointerMove = (event: PointerEvent) => {
       if (!motionAllowed || event.pointerType === 'touch') return;
@@ -150,7 +151,7 @@
       reducedQuery.addEventListener?.('change', onMotionChange);
       cleanupMedia = () => reducedQuery.removeEventListener?.('change', onMotionChange);
 
-      const render = (time = 0) => {
+      render = (time = 0) => {
         frame = 0;
         if (disposed || !renderer || !scene || !camera || !root) return;
         if (!visible) return;
@@ -195,10 +196,10 @@
       host.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
       if (scene) {
-        scene.traverse((object) => {
-          const mesh = object as import('three').Mesh;
+        scene.traverse((object: any) => {
+          const mesh = object as any;
           if (mesh.geometry) mesh.geometry.dispose();
-          if (Array.isArray(mesh.material)) mesh.material.forEach((material) => material.dispose());
+          if (Array.isArray(mesh.material)) mesh.material.forEach((material: any) => material.dispose());
           else if (mesh.material) mesh.material.dispose();
         });
       }
@@ -246,7 +247,7 @@
     pointer-events: none;
     transform: rotate(32deg) scaleY(.7);
   }
-  .sphere-fallback::before {
+  :global(.sphere-fallback)::before {
     content: '';
     position: absolute;
     inset: 14%;
