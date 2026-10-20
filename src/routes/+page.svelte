@@ -1,5 +1,4 @@
 <script lang="ts">
- export const prerender = true;
  import { onDestroy, onMount } from 'svelte';
  import SpiderWeb from '$lib/SpiderWeb.svelte';
  let glitchActive = false;
