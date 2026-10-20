@@ -50,11 +50,19 @@
  }
 
  onMount(() => {
-   // Avoid browsers restoring an old scroll position when the portfolio root is opened directly.
+   // A fresh visit should always begin at the hero, even if the shared URL contains
+   // a stale #products fragment or the browser tries to restore a previous position.
    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
-   if (!window.location.hash) {
-     requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, 0)));
-   }
+   const originalScrollBehavior = document.documentElement.style.scrollBehavior;
+   document.documentElement.style.scrollBehavior = 'auto';
+   const forceTop = () => {
+     if (window.location.hash) {
+       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+     }
+     window.scrollTo(0, 0);
+   };
+   const topTimers = [0, 80, 250, 600].map(delay => window.setTimeout(forceTop, delay));
+   window.addEventListener('pageshow', forceTop);
 
    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
    const targets = document.querySelectorAll<HTMLElement>(
@@ -71,7 +79,11 @@
    });
    if (reduceMotion || !('IntersectionObserver' in window)) {
      targets.forEach(target => target.classList.add('is-revealed'));
-     return;
+     return () => {
+       topTimers.forEach(window.clearTimeout);
+       window.removeEventListener('pageshow', forceTop);
+       document.documentElement.style.scrollBehavior = originalScrollBehavior;
+     };
    }
 
    document.documentElement.classList.add('scroll-reveal-ready');
@@ -84,6 +96,9 @@
    return () => {
      observer.disconnect();
      document.documentElement.classList.remove('scroll-reveal-ready');
+     topTimers.forEach(window.clearTimeout);
+     window.removeEventListener('pageshow', forceTop);
+     document.documentElement.style.scrollBehavior = originalScrollBehavior;
    };
  });
 
