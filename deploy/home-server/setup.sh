@@ -9,7 +9,7 @@ SERVER_SOURCE="$SCRIPT_DIR/serve-static.mjs"
 NODE_BIN="$(command -v node || true)"
 NPM_BIN="$(command -v npm || true)"
 if [[ -z "$NODE_BIN" || -z "$NPM_BIN" ]]; then
-  echo "Node.js and npm are required. Install Node.js 20+ (22 recommended)." >&2; exit 1
+  echo "Node.js 20.19+ or 22.12+ and npm are required (Node.js 22 recommended)." >&2; exit 1
 fi
 [[ -f "$PORTFOLIO_DIR/package.json" ]] || { echo "Portfolio package.json not found at $PORTFOLIO_DIR" >&2; exit 1; }
 [[ -f "$SERVER_SOURCE" ]] || { echo "Static server source not found: $SERVER_SOURCE" >&2; exit 1; }

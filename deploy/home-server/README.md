@@ -14,7 +14,7 @@ The root domain already routes through the existing Cloudflare Tunnel omarchy-la
 
 ## 1. Prerequisites
 
-Run as your normal server user. Node.js 20+ is required; Node.js 22 is recommended.
+Run as your normal server user. Node.js 20.19+ or 22.12+ is required; Node.js 22 is recommended.
 
     node --version
     npm --version
@@ -22,7 +22,13 @@ Run as your normal server user. Node.js 20+ is required; Node.js 22 is recommend
 
 ## 2. Get the portfolio repository
 
-If this repository is already at /storage/portfolio, use it. Otherwise:
+If this repository is already at /storage/portfolio, update the clean checkout first. Otherwise, clone it:
+
+    cd /storage/portfolio
+    git status --short
+    git pull --ff-only origin master
+
+If your checkout has local changes, review and commit/stash them before pulling. Do not discard work. For a fresh install instead:
 
     sudo mkdir -p /storage/apps
     sudo chown "$(id -un):$(id -gn)" /storage/apps
