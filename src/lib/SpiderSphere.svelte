@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
+  /** Called when WebGL is unavailable so the caller can swap in the canvas fallback. */
+  export let onunavailable: (() => void) | undefined = undefined;
+
   let canvas: HTMLCanvasElement;
   let host: HTMLDivElement;
 
@@ -8,7 +11,8 @@
     let disposed = false;
     let frame = 0;
     let renderer: any;
-    let observer: ResizeObserver | undefined;
+    let resizeObserver: ResizeObserver | undefined;
+    let intersectionObserver: IntersectionObserver | undefined;
     let cleanupMedia: (() => void) | undefined;
     let pointerX = 0;
     let pointerY = 0;
@@ -18,20 +22,45 @@
     let camera: any;
     let root: any;
     let motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let visible = true;
+    let pageVisible = document.visibilityState === 'visible';
+    let inView = true;
     let lastFrame = 0;
     let render: (time?: number) => void = () => {};
 
+    const active = () => pageVisible && inView;
+
+    const stop = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    const drawStatic = () => {
+      if (!root || !renderer || !scene || !camera) return;
+      root.rotation.set(0.08, -0.2, 0);
+      renderer.render(scene, camera);
+    };
+
+    const start = () => {
+      if (!active() || frame) return;
+      lastFrame = 0;
+      if (!motionAllowed) {
+        drawStatic();
+        return;
+      }
+      frame = requestAnimationFrame(render);
+    };
+
     const onPointerMove = (event: PointerEvent) => {
-      if (!motionAllowed || event.pointerType === 'touch') return;
+      if (!motionAllowed || !active() || event.pointerType === 'touch') return;
       const rect = host.getBoundingClientRect();
       targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.7;
       targetX = ((event.clientY - rect.top) / rect.height - 0.5) * 0.5;
     };
     const onPointerLeave = () => { targetX = 0; targetY = 0; };
     const onVisibility = () => {
-      visible = document.visibilityState === 'visible';
-      if (visible && motionAllowed && !frame) frame = requestAnimationFrame(render);
+      pageVisible = document.visibilityState === 'visible';
+      if (active()) start();
+      else stop();
     };
 
     const setup = async () => {
@@ -131,21 +160,18 @@
         camera.updateProjectionMatrix();
         renderer.setSize(width, height, false);
       };
-      observer = new ResizeObserver(resize);
-      observer.observe(host);
+      resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(host);
       resize();
 
       const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       const onMotionChange = (event: MediaQueryListEvent) => {
         motionAllowed = !event.matches;
         if (!motionAllowed) {
-          cancelAnimationFrame(frame);
-          frame = 0;
-          root!.rotation.set(0.08, -0.2, 0);
-          renderer?.render(scene!, camera!);
-        } else if (visible && !frame) {
-          lastFrame = 0;
-          frame = requestAnimationFrame(render);
+          stop();
+          drawStatic();
+        } else {
+          start();
         }
       };
       reducedQuery.addEventListener?.('change', onMotionChange);
@@ -154,43 +180,51 @@
       render = (time = 0) => {
         frame = 0;
         if (disposed || !renderer || !scene || !camera || !root) return;
-        if (!visible) return;
-        if (motionAllowed) {
-          if (lastFrame && time - lastFrame < 30) {
-            frame = requestAnimationFrame(render);
-            return;
-          }
-          const delta = lastFrame ? Math.min((time - lastFrame) / 1000, 0.05) : 0.016;
-          lastFrame = time;
-          pointerX += (targetX - pointerX) * Math.min(delta * 2.4, 1);
-          pointerY += (targetY - pointerY) * Math.min(delta * 2.4, 1);
-          root.rotation.x = 0.08 + pointerX + Math.sin(time * 0.00022) * 0.07;
-          root.rotation.y += delta * 0.13 + (pointerY - root.rotation.y) * 0.008;
-          root.rotation.z = Math.sin(time * 0.00018) * 0.035;
-          renderer.render(scene, camera);
-          frame = requestAnimationFrame(render);
-        } else {
-          root.rotation.set(0.08, -0.2, 0);
-          renderer.render(scene, camera);
+        if (!active()) return;
+        if (!motionAllowed) {
+          drawStatic();
+          return;
         }
+        if (lastFrame && time - lastFrame < 30) {
+          frame = requestAnimationFrame(render);
+          return;
+        }
+        const delta = lastFrame ? Math.min((time - lastFrame) / 1000, 0.05) : 0.016;
+        lastFrame = time;
+        pointerX += (targetX - pointerX) * Math.min(delta * 2.4, 1);
+        pointerY += (targetY - pointerY) * Math.min(delta * 2.4, 1);
+        root.rotation.x = 0.08 + pointerX + Math.sin(time * 0.00022) * 0.07;
+        root.rotation.y += delta * 0.13 + (pointerY - root.rotation.y) * 0.008;
+        root.rotation.z = Math.sin(time * 0.00018) * 0.035;
+        renderer.render(scene, camera);
+        frame = requestAnimationFrame(render);
       };
 
       host.addEventListener('pointermove', onPointerMove, { passive: true });
       host.addEventListener('pointerleave', onPointerLeave, { passive: true });
       document.addEventListener('visibilitychange', onVisibility);
-      if (motionAllowed) frame = requestAnimationFrame(render);
-      else render();
+      intersectionObserver = new IntersectionObserver(entries => {
+        inView = Boolean(entries[0]?.isIntersecting);
+        if (active()) start();
+        else stop();
+      }, { threshold: 0.01 });
+      intersectionObserver.observe(host);
+
+      if (motionAllowed) start();
+      else drawStatic();
     };
 
     void setup().catch(() => {
       host.dataset.webgl = 'unavailable';
       host.classList.add('sphere-fallback');
+      onunavailable?.();
     });
 
     return () => {
       disposed = true;
-      if (frame) cancelAnimationFrame(frame);
-      observer?.disconnect();
+      stop();
+      resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
       cleanupMedia?.();
       host.removeEventListener('pointermove', onPointerMove);
       host.removeEventListener('pointerleave', onPointerLeave);
