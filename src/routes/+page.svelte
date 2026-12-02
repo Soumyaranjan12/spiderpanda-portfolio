@@ -1,7 +1,9 @@
 <script lang="ts">
  import { onDestroy, onMount } from 'svelte';
  import SpiderWeb from '$lib/SpiderWeb.svelte';
+ import SpiderSphere from '$lib/SpiderSphere.svelte';
  let glitchActive = false;
+ let heroMode: 'sphere' | 'web' = 'web';
  let command = '';
  let history: string[] = ['SPIDERPANDA OS [version 0.5.0]', 'Type `help` to see available commands.'];
  let gameRunning = false;
@@ -102,6 +104,21 @@
    };
  });
 
+ onMount(() => {
+   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+   const desktopQuery = window.matchMedia('(min-width: 861px) and (pointer: fine)');
+   const syncHeroMode = () => { heroMode = !motionQuery.matches && desktopQuery.matches ? 'sphere' : 'web'; };
+   syncHeroMode();
+   motionQuery.addEventListener('change', syncHeroMode);
+   desktopQuery.addEventListener('change', syncHeroMode);
+   return () => {
+     motionQuery.removeEventListener('change', syncHeroMode);
+     desktopQuery.removeEventListener('change', syncHeroMode);
+   };
+ });
+
+ function useWebHero() { heroMode = 'web'; }
+
  onDestroy(() => { if (glitchTimer) clearInterval(glitchTimer); if (glitchEnd) clearTimeout(glitchEnd); typingTimers.forEach(clearTimeout); });
 </script>
 <svelte:head>
@@ -113,8 +130,12 @@
  <div class="grain" aria-hidden="true"></div><div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
  <header class="topbar" id="top"><a class="brand" href="#top"><span class="brand-mark">SP<span>✳</span></span> SPIDERPANDA<span class="brand-slash">.ONLINE</span></a><nav><a href="#products">PRODUCTS</a><a href="#about">ABOUT</a><a href="#career">CAREER</a><a href="#interests">INTERESTS</a><a href="#terminal">TERMINAL</a><a href="#contact">CONTACT</a></nav><span class="status"><i></i> BUILDING IN PUBLIC</span></header>
  <section class="hero section-wrap comic-hero">
-  <div class="hero-art web-art" aria-label="Interactive crimson spiderweb, animated with pointer movement">
-   <SpiderWeb />
+  <div class="hero-art web-art" aria-label={heroMode === 'sphere' ? 'Interactive crimson wireframe sphere, animated with pointer movement' : 'Interactive crimson spiderweb, animated with pointer movement'}>
+   {#if heroMode === 'sphere'}
+    <SpiderSphere onunavailable={useWebHero} />
+   {:else}
+    <SpiderWeb />
+   {/if}
    <span class="art-label label-a">FIELD / 001</span><span class="art-label label-b">WEB.NODE</span>
    <span class="art-cross" aria-hidden="true">✳</span><span class="art-square" aria-hidden="true"></span>
    <div class="art-caption">CONNECTED BY<br/>CURIOSITY.</div>
